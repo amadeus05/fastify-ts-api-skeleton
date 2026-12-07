@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Albion Guild WebApp — Выбор Дизайна</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Cinzel:wght@700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #090a0f;
+      color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-image: 
+        radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.1), transparent 50%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header-box {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      color: #94a3b8;
+      font-size: 13px;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .card {
+      background: rgba(18, 22, 34, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(20px);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card:active {
+      transform: scale(0.98);
+    }
+
+    .card.fantasy {
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .card.fantasy:hover {
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+
+    .card.cyber {
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+
+    .card.cyber:hover {
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .fantasy .card-icon {
+      background: linear-gradient(135deg, #78350f, #b45309);
+      border: 1px solid #fbbf24;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .cyber .card-icon {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid #38bdf8;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .fantasy .badge-tag {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .cyber .badge-tag {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .fantasy .card-title {
+      font-family: 'Cinzel', serif;
+      color: #fef3c7;
+    }
+
+    .cyber .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+
+    .card-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .feature-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+    }
+
+    .open-btn {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: opacity 0.2s;
+    }
+
+    .fantasy .open-btn {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1c1002;
+    }
+
+    .cyber .open-btn {
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      color: #051622;
+    }
+
+    /* Links to other pages */
+    .sub-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .sub-link {
+      font-size: 12px;
+      color: #64748b;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+
+    .sub-link:hover {
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-box">
+      <div class="header-badge">⚔️ Albion Guild WebApp</div>
+      <h1>Концепты Главного Меню</h1>
+      <p class="subtitle">Два готовых варианта оформления для Telegram Mini App с интеграцией ваших сервисов (рулетка, рандомайзер, CTA, ре-гир).</p>
+    </div>
+
+    <!-- Concept 1: Royal Dark Gold -->
+    <a href="index-fantasy.html" class="card fantasy">
+      <div class="card-top">
+        <div class="card-icon">👑</div>
+        <div class="badge-tag">ВАРИАНТ 1 • FANTASY</div>
+      </div>
+      <div>
+        <div class="card-title">Royal Albion Gold</div>
+        <div class="card-desc">Аутентичный средневековый дух Альбиона: темное золото, рыцарская геральдика, шрифт Cinzel, карточка боевого отряда и статус вылазок в Чёрные зоны.</div>
+      </div>
+      <div class="card-features">
+        <span class="feature-chip">✨ Золотые акценты</span>
+        <span class="feature-chip">🛡️ ZvZ CTA таймер</span>
+        <span class="feature-chip">💰 Сплит лута</span>
+        <span class="feature-chip">📱 Mobile-first</span>
+      </div>
+      <div class="open-btn">
+        Открыть Дизайн 1 &rarr;
+      </div>
+    </a>
+
+    <!-- Concept 2: Cyber Tactical -->
+    <a href="index-cyber.html" class="card cyber">
+      <div class="card-top">
+        <div class="card-icon">⚡</div>
+        <div class="badge-tag">ВАРИАНТ 2 • TACTICAL</div>
+      </div>
+      <div>
+        <div class="card-title">Cyber Tactical BZ</div>
+        <div class="card-desc">Высокотехнологичный тактический HUD в неоново-кибернетическом стиле: метрики K/D, прогресс-бары активности, радар клана и быстрый доступ к арсеналу.</div>
+      </div>
+      <div class="card-features">
+        <span class="feature-chip">💎 Неоновый HUD</span>
+        <span class="feature-chip">📊 K/D и Статистика</span>
+        <span class="feature-chip">🚨 Vortex таймер</span>
+        <span class="feature-chip">⚡ JetBrains Моно</span>
+      </div>
+      <div class="open-btn">
+        Открыть Дизайн 2 &rarr;
+      </div>
+    </a>
+
+    <!-- Concept 3: Midnight Obsidian (Matched with Showcase style) -->
+    <a href="index-midnight.html" class="card fantasy" style="border-color: rgba(245, 158, 11, 0.45); background: rgba(18, 22, 34, 0.9);">
+      <div class="card-top">
+        <div class="card-icon" style="background: linear-gradient(135deg, #78350f, #b45309); border: 1px solid #fbbf24; box-shadow: 0 0 16px rgba(245, 158, 11, 0.3);">⚡</div>
+        <div class="badge-tag" style="background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4);">НОВЫЙ • MIDNIGHT OBSIDIAN</div>
+      </div>
+      <div>
+        <div class="card-title">Midnight Obsidian (В стиле этой страницы)</div>
+        <div class="card-desc">Полноценный рабочий хаб гильдии в точной цветовой палитре витрины (#090a0f, мягкий акцент янтаря, циана и Plus Jakarta Sans): карточка бойца, сбор на CTA, рулетка, рандомайзер и выплаты.</div>
+      </div>
+      <div class="card-features">
+        <span class="feature-chip">🔥 Палитра Showcase</span>
+        <span class="feature-chip">⚔️ Готовые сервисы</span>
+        <span class="feature-chip">📊 План выплат</span>
+        <span class="feature-chip">📱 Telegram Ready</span>
+      </div>
+      <div class="open-btn" style="background: linear-gradient(135deg, #fbbf24, #d97706); color: #1c1002;">
+        Открыть Дизайн 3 (Midnight) &rarr;
+      </div>
+    </a>
+
+    <!-- Quick Links to existing pages -->
+    <div class="sub-links" style="flex-wrap: wrap;">
+      <a class="sub-link" href="rullete.html">🎲 Рулетка</a>
+      <span style="color: #334155;">•</span>
+      <a class="sub-link" href="random.html">⚡ Рандомайзер</a>
+      <span style="color: #334155;">•</span>
+      <a class="sub-link" href="index-switcher.html" style="color: #fbbf24; font-weight: 700;">🎨 Переключатель тем (Чистые цвета)</a>
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      try {
+        window.Telegram.WebApp.setHeaderColor('#090a0f');
+        window.Telegram.WebApp.setBackgroundColor('#090a0f');
+      } catch(e) {}
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Albion Guild Hub - Royal Fantasy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-base: #0c0a09;
+      --bg-surface: rgba(26, 22, 19, 0.72);
+      --bg-card: rgba(36, 30, 24, 0.65);
+      --gold-main: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-gradient: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #b45309 100%);
+      --gold-glow: rgba(245, 158, 11, 0.28);
+      --border-gold: rgba(245, 158, 11, 0.25);
+      --border-highlight: rgba(251, 191, 36, 0.45);
+      --ruby: #ef4444;
+      --emerald: #10b981;
+      --text-main: #fef3c7;
+      --text-muted: #a8a29e;
+      --font-heading: 'Cinzel', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(180, 83, 9, 0.25) 0%, transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.1) 0%, transparent 40%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z' fill-opacity='0.02' fill='%23fbbf24'/%3E%3C/svg%3E");
+      color: #f5f5f4;
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      padding: 16px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-gold);
+      backdrop-filter: blur(12px);
+      background: rgba(12, 10, 9, 0.75);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .guild-tag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .guild-crest {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #451a03, #78350f);
+      border: 1px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px var(--gold-glow);
+      font-size: 20px;
+    }
+
+    .guild-title {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 700;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    .guild-rank {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.9); }
+    }
+
+    .content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Player Profile Card */
+    .profile-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(251, 191, 36, 0.2);
+    }
+
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 130px;
+      height: 130px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.15), transparent 70%);
+      pointer-events: none;
+    }
+
+    .profile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .player-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .season-points {
+      text-align: right;
+    }
+
+    .points-val {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .points-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(12, 10, 9, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-pill .val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fef3c7;
+    }
+
+    .stat-pill .lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* CTA Event Banner */
+    .event-card {
+      background: linear-gradient(135deg, rgba(76, 29, 149, 0.4), rgba(124, 45, 18, 0.45));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .event-info h3 {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .event-info p {
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-top: 4px;
+    }
+
+    .event-timer {
+      font-size: 11px;
+      display: inline-block;
+      margin-top: 6px;
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .btn-action {
+      background: var(--gold-gradient);
+      color: #1a0f02;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-action:active {
+      transform: scale(0.96);
+      filter: brightness(0.9);
+    }
+
+    /* Section Title */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-heading);
+      font-size: 15px;
+      color: #fef3c7;
+      letter-spacing: 0.5px;
+    }
+
+    .section-head a {
+      font-size: 12px;
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Guild Quick Services Grid */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .action-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .action-tile:active {
+      transform: scale(0.97);
+      border-color: var(--gold-bright);
+    }
+
+    .tile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .tile-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .tile-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Roster / Loot Split List */
+    .list-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(12, 10, 9, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-tier {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #78350f;
+      border: 1px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 13px;
+      color: #fef3c7;
+    }
+
+    .item-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .item-role {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .item-payout {
+      text-align: right;
+    }
+
+    .item-silver {
+      font-size: 13px;
+      font-weight: 700;
+      color: #34d399;
+    }
+
+    .item-status {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: rgba(12, 10, 9, 0.92);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-gold);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 10px;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+      padding: 6px 12px;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-bright);
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 20px;
+    }
+
+    .nav-indicator {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="guild-tag">
+      <div class="guild-crest">⚔️</div>
+      <div>
+        <div class="guild-title">ROYAL KNIGHTS</div>
+        <div class="guild-rank">Martlock • Black Zone #12</div>
+      </div>
+    </div>
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      <span>CTA ACTIVE</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- Player Profile Summary -->
+    <section class="profile-card">
+      <div class="profile-header">
+        <div>
+          <div class="player-name">
+            Vanguard_Alex
+            <span class="player-tag">T8.4 Tank</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Роль: Shotcaller / Main Plate</div>
+        </div>
+        <div class="season-points">
+          <div class="points-val">48,250</div>
+          <div class="points-label">Season Might</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-pill">
+          <div class="val">98.4%</div>
+          <div class="lbl">CTA Attend</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val">4.8M</div>
+          <div class="lbl">Kill Fame 7d</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val">142M</div>
+          <div class="lbl">Total Fame</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Urgent CTA Event Card -->
+    <section class="event-card">
+      <div class="event-info">
+        <h3>🔥 Castle Outpost Fight</h3>
+        <p>Сбор в Hideout (Glacierfall Cross)</p>
+        <div class="event-timer">⏱️ Выход через: 00:14:32</div>
+      </div>
+      <button class="btn-action" onclick="alert('Вы зарегистрированы на вылазку!')">+ Я ИДУ</button>
+    </section>
+
+    <!-- Quick Guild Services -->
+    <section>
+      <div class="section-head">
+        <h2>СЕРВИСЫ ГИЛЬДИИ</h2>
+        <a href="#services">Все (6)</a>
+      </div>
+      <div class="actions-grid" style="margin-top: 10px;">
+        <div class="action-tile" onclick="window.location.href='rullete.html'">
+          <div class="tile-icon">🎲</div>
+          <div class="tile-title">Рулетка Лута</div>
+          <div class="tile-sub">Розыгрыш маунтов и 8.3 сетов</div>
+        </div>
+
+        <div class="action-tile" onclick="window.location.href='random.html'">
+          <div class="tile-icon">⚡</div>
+          <div class="tile-title">Рандомайзер</div>
+          <div class="tile-sub">Генератор сетов для роам-пати</div>
+        </div>
+
+        <div class="action-tile" onclick="alert('Заявка на Re-gear отправлена')">
+          <div class="tile-icon">🛡️</div>
+          <div class="tile-title">Re-Gear Заявка</div>
+          <div class="tile-sub">Компенсация слитого ZvZ гира</div>
+        </div>
+
+        <div class="action-tile" onclick="alert('Калькулятор лута открыт')">
+          <div class="tile-icon">⚖️</div>
+          <div class="tile-title">Loot Splitter</div>
+          <div class="tile-sub">Раздел серебра с вылазки</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Re-gear / Payout Status -->
+    <section>
+      <div class="section-head">
+        <h2>ПОСЛЕДНИЕ РАСПИЛЫ & ВЫПЛАТЫ</h2>
+        <a href="#history">История</a>
+      </div>
+      <div class="list-card" style="margin-top: 10px;">
+        <div class="list-item">
+          <div class="item-left">
+            <div class="item-tier">T8</div>
+            <div>
+              <div class="item-name">ZvZ Sunkenbough Outpost</div>
+              <div class="item-role">22 участника • Роль: Heavy Mace</div>
+            </div>
+          </div>
+          <div class="item-payout">
+            <div class="item-silver">+1,850,000</div>
+            <div class="item-status" style="color: #6ee7b7;">Выплачено</div>
+          </div>
+        </div>
+
+        <div class="list-item">
+          <div class="item-left">
+            <div class="item-tier" style="background:#581c87; border-color: #c084fc;">T7</div>
+            <div>
+              <div class="item-name">Gank Squad Red Zone</div>
+              <div class="item-role">5 участников • Double Bladed</div>
+            </div>
+          </div>
+          <div class="item-payout">
+            <div class="item-silver">+420,000</div>
+            <div class="item-status" style="color: #fbbf24;">В обработке</div>
+          </div>
+        </div>
+
+        <div class="list-item">
+          <div class="item-left">
+            <div class="item-tier" style="background:#1e3a5f; border-color: #60a5fa;">T6</div>
+            <div>
+              <div class="item-name">Ava Dungeon 8.1 Buff</div>
+              <div class="item-role">20 участников • Blight Staff</div>
+            </div>
+          </div>
+          <div class="item-payout">
+            <div class="item-silver">+3,100,000</div>
+            <div class="item-status" style="color: #6ee7b7;">Выплачено</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active">
+      <span class="nav-icon">🏰</span>
+      <span>Хаб</span>
+      <span class="nav-indicator"></span>
+    </button>
+    <button class="nav-btn" onclick="window.location.href='rullete.html'">
+      <span class="nav-icon">🎰</span>
+      <span>Рулетка</span>
+    </button>
+    <button class="nav-btn" onclick="window.location.href='random.html'">
+      <span class="nav-icon">⚔️</span>
+      <span>Сетап</span>
+    </button>
+    <button class="nav-btn" onclick="alert('Раздел Regear')">
+      <span class="nav-icon">🛡️</span>
+      <span>Re-Gear</span>
+    </button>
+    <button class="nav-btn" onclick="alert('Профиль игрока')">
+      <span class="nav-icon">👤</span>
+      <span>Профиль</span>
+    </button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      try {
+        window.Telegram.WebApp.setHeaderColor('#0c0a09');
+        window.Telegram.WebApp.setBackgroundColor('#0c0a09');
+      } catch(e) {}
+    }
+  </script>
+</body>
+</html>

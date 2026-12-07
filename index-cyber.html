@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Albion Guild Hub - Cyber Tactical</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #07090e;
+      --card-bg: rgba(13, 19, 32, 0.7);
+      --card-border: rgba(56, 189, 248, 0.16);
+      --cyan: #00f2fe;
+      --neon-blue: #38bdf8;
+      --neon-purple: #a855f7;
+      --neon-red: #f43f5e;
+      --neon-green: #10b981;
+      --text: #f1f5f9;
+      --text-sub: #64748b;
+      --mono: 'JetBrains+Mono', monospace;
+      --sans: 'Space Grotesk', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(14, 165, 233, 0.25), transparent);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    /* Cyber Top Header */
+    .header {
+      padding: 16px 20px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(7, 9, 14, 0.85);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid var(--neon-blue);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand-meta h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, #fff, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-meta span {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--neon-blue);
+      letter-spacing: 0.5px;
+    }
+
+    .badge-signal {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--neon-green);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-green);
+      animation: blink 1.6s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .main {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Radar/Metrics Widget */
+    .tactical-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .tactical-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+    }
+
+    .user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .user-info .name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #fff;
+    }
+
+    .user-info .spec {
+      font-size: 12px;
+      color: var(--neon-blue);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .kd-badge {
+      text-align: right;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .kd-badge .ratio {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--neon-red);
+      font-family: var(--mono);
+    }
+
+    .kd-badge .label {
+      font-size: 9px;
+      color: var(--text-sub);
+      text-transform: uppercase;
+    }
+
+    /* Metric bars */
+    .metric-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-sub);
+      font-family: var(--mono);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+    }
+
+    /* Battle Alert Card */
+    .battle-card {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(168, 85, 247, 0.1));
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .battle-content h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battle-content p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .timer-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--neon-red);
+      margin-top: 6px;
+      display: inline-block;
+      font-weight: 700;
+    }
+
+    .cta-button {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(244, 63, 94, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .cta-button:active {
+      transform: scale(0.95);
+    }
+
+    /* Grid modules */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .module-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .module-card:active {
+      transform: scale(0.97);
+      border-color: var(--neon-blue);
+    }
+
+    .mod-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--neon-blue);
+    }
+
+    .mod-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .mod-desc {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.3;
+    }
+
+    /* Operations list */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .op-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .op-row {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .op-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .op-zone {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: var(--neon-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .op-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .op-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .op-reward {
+      text-align: right;
+      font-family: var(--mono);
+    }
+
+    .op-silver {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon-green);
+    }
+
+    .op-time {
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+
+    /* Bottom Nav Bar */
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: rgba(7, 9, 14, 0.92);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 10px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+      padding: 6px 12px;
+    }
+
+    .nav-item.active {
+      color: var(--neon-blue);
+    }
+
+    .nav-item .icon {
+      font-size: 20px;
+    }
+
+    .nav-item.active::after {
+      content: "";
+      width: 14px;
+      height: 3px;
+      background: var(--neon-blue);
+      border-radius: 999px;
+      box-shadow: 0 0 8px var(--neon-blue);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cyber Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div class="brand-meta">
+        <h1>VOID VANGUARD</h1>
+        <span>[SYS.BZ.T8] ONLINE</span>
+      </div>
+    </div>
+    <div class="badge-signal">
+      <span class="dot"></span>
+      <span>SYNC 14ms</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Tactical Dossier -->
+    <section class="tactical-card">
+      <div class="user-row">
+        <div class="user-info">
+          <div class="name">Kaelen_Echo</div>
+          <div class="spec">DPS MAIN // BLOODLETTER 8.4</div>
+        </div>
+        <div class="kd-badge">
+          <div class="ratio">4.21 K/D</div>
+          <div class="label">PvP Index</div>
+        </div>
+      </div>
+
+      <div class="metric-list">
+        <div class="metric-item">
+          <div class="metric-labels">
+            <span>CTA Attendance</span>
+            <span style="color: var(--neon-blue);">94%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 94%;"></div>
+          </div>
+        </div>
+
+        <div class="metric-item">
+          <div class="metric-labels">
+            <span>Guild Contribution Season</span>
+            <span style="color: var(--neon-purple);">78.5k / 100k</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 78.5%; background: linear-gradient(90deg, var(--neon-purple), #f43f5e);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Urgent War Callout -->
+    <section class="battle-card">
+      <div class="battle-content">
+        <h3>🚨 VORTEX CLASH</h3>
+        <p>Glacierfall Basin • 40v40 Fight</p>
+        <span class="timer-tag">T-MINUS 00:09:41</span>
+      </div>
+      <button class="cta-button" onclick="alert('Вы подтвердили высадку!')">CONNECT</button>
+    </section>
+
+    <!-- Services Matrix -->
+    <section>
+      <div class="section-title">
+        <span>ТАКТИЧЕСКИЕ СЕРВИСЫ</span>
+        <span style="color: var(--neon-blue); font-family: var(--mono); font-size: 11px;">04 TOOLS</span>
+      </div>
+      <div class="grid-2" style="margin-top: 10px;">
+        <div class="module-card" onclick="window.location.href='rullete.html'">
+          <div class="mod-icon">🎰</div>
+          <div class="mod-title">Loot Roulette</div>
+          <div class="mod-desc">Дроп артефактов и топового снаряжения</div>
+        </div>
+
+        <div class="module-card" onclick="window.location.href='random.html'">
+          <div class="mod-icon">⚔️</div>
+          <div class="mod-title">Build Matrix</div>
+          <div class="mod-desc">Генератор и калькулятор сетапов пати</div>
+        </div>
+
+        <div class="module-card" onclick="alert('Re-gear система готова')">
+          <div class="mod-icon">🛡️</div>
+          <div class="mod-title">Auto Re-Gear</div>
+          <div class="mod-desc">Мгновенный запрос компенсации экипировки</div>
+        </div>
+
+        <div class="module-card" onclick="alert('Сканер цен запущен')">
+          <div class="mod-icon">📊</div>
+          <div class="mod-title">Black Market</div>
+          <div class="mod-desc">Сравнение цен в Карлеоне и порталах</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Operations Log -->
+    <section>
+      <div class="section-title">
+        <span>ПОСЛЕДНИЕ РЕЙДЫ & ЛУТ</span>
+        <span style="color: var(--text-sub); font-size: 11px; cursor: pointer;">LOGS &rarr;</span>
+      </div>
+      <div class="op-list" style="margin-top: 10px;">
+        <div class="op-row">
+          <div class="op-meta">
+            <div class="op-zone">BZ</div>
+            <div>
+              <div class="op-name">Castle Prime Lock</div>
+              <div class="op-sub">34 Kills • 2 Deaths</div>
+            </div>
+          </div>
+          <div class="op-reward">
+            <div class="op-silver">+2.4M S</div>
+            <div class="op-time">30 мин назад</div>
+          </div>
+        </div>
+
+        <div class="op-row">
+          <div class="op-meta">
+            <div class="op-zone" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.1);">AVA</div>
+            <div>
+              <div class="op-name">Golden Chest 8.2</div>
+              <div class="op-sub">18 участников • Без потерь</div>
+            </div>
+          </div>
+          <div class="op-reward">
+            <div class="op-silver">+4.1M S</div>
+            <div class="op-time">2 ч назад</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <button class="nav-item active">
+      <span class="icon">🧭</span>
+      <span>Сводка</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='rullete.html'">
+      <span class="icon">🎰</span>
+      <span>Рулетка</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='random.html'">
+      <span class="icon">⚔️</span>
+      <span>Сетап</span>
+    </button>
+    <button class="nav-item" onclick="alert('Журнал боев')">
+      <span class="icon">📈</span>
+      <span>Логи</span>
+    </button>
+    <button class="nav-item" onclick="alert('Профиль')">
+      <span class="icon">⚙️</span>
+      <span>Настройки</span>
+    </button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      try {
+        window.Telegram.WebApp.setHeaderColor('#07090e');
+        window.Telegram.WebApp.setBackgroundColor('#07090e');
+      } catch(e) {}
+    }
+  </script>
+</body>
+</html>

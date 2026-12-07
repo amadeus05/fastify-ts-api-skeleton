@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Albion Guild Hub — Midnight Obsidian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card-bg: rgba(18, 22, 34, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-border-hover: rgba(255, 255, 255, 0.16);
+      
+      --gold-primary: #fbbf24;
+      --gold-deep: #d97706;
+      --gold-glow: rgba(245, 158, 11, 0.18);
+      --gold-border: rgba(245, 158, 11, 0.3);
+      --gold-gradient: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      
+      --cyan-primary: #38bdf8;
+      --cyan-bright: #00f2fe;
+      --cyan-glow: rgba(56, 189, 248, 0.18);
+      --cyan-border: rgba(56, 189, 248, 0.28);
+      --cyan-gradient: linear-gradient(135deg, #00f2fe 0%, #38bdf8 100%);
+
+      --emerald-bright: #10b981;
+      --emerald-border: rgba(16, 185, 129, 0.3);
+      
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 50% 8%, rgba(245, 158, 11, 0.12), transparent 42%),
+        radial-gradient(circle at 85% 75%, rgba(56, 189, 248, 0.1), transparent 48%),
+        radial-gradient(circle at 10% 45%, rgba(168, 85, 247, 0.06), transparent 35%);
+      color: var(--text);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: 86px;
+    }
+
+    /* Sticky Navigation Header */
+    .top-bar {
+      padding: 16px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(20px);
+      background: rgba(9, 10, 15, 0.82);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-crest {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #78350f, #b45309);
+      border: 1px solid var(--gold-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 16px var(--gold-glow);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(135deg, #ffffff 40%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      font-weight: 500;
+    }
+
+    .pill-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--emerald-bright);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--emerald-bright);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.9); }
+    }
+
+    /* Content Area */
+    .content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 540px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Primary Player Card */
+    .player-card {
+      background: var(--card-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-card::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, var(--gold-glow), transparent 70%);
+      pointer-events: none;
+    }
+
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .player-avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .player-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid var(--cyan-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 14px var(--cyan-glow);
+    }
+
+    .player-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+
+    .player-badge-spec {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-primary);
+      margin-top: 2px;
+    }
+
+    .silver-badge {
+      text-align: right;
+    }
+
+    .silver-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold-primary);
+      font-family: var(--font-mono);
+    }
+
+    .silver-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Player 3-col stats */
+    .player-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background: rgba(9, 10, 15, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .mini-stat-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Hot CTA Event Banner */
+    .cta-banner {
+      background: var(--card-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(20px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.08);
+      position: relative;
+    }
+
+    .cta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-primary);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .cta-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .cta-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cta-timer {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan-primary);
+      margin-top: 6px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-gold-action {
+      background: var(--gold-gradient);
+      color: #1c1002;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+      transition: transform 0.15s, filter 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-gold-action:active {
+      transform: scale(0.96);
+      filter: brightness(0.92);
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-counter {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Guild Services 2x2 Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .service-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(20px);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+
+    .service-card:active {
+      transform: scale(0.97);
+    }
+
+    .service-card.gold-theme {
+      border-color: var(--gold-border);
+    }
+
+    .service-card.gold-theme:hover {
+      box-shadow: 0 10px 24px var(--gold-glow);
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+
+    .service-card.cyan-theme {
+      border-color: var(--cyan-border);
+    }
+
+    .service-card.cyan-theme:hover {
+      box-shadow: 0 10px 24px var(--cyan-glow);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .service-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .service-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .gold-theme .service-icon {
+      background: linear-gradient(135deg, #78350f, #b45309);
+      border: 1px solid var(--gold-primary);
+      box-shadow: 0 0 14px var(--gold-glow);
+    }
+
+    .cyan-theme .service-icon {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid var(--cyan-primary);
+      box-shadow: 0 0 14px var(--cyan-glow);
+    }
+
+    .service-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .gold-theme .service-badge {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold-primary);
+    }
+
+    .cyan-theme .service-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan-primary);
+    }
+
+    .service-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .service-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Activity Feed / Payouts */
+    .activity-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(9, 10, 15, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .act-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .act-tag {
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .act-tag.gold {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-primary);
+    }
+
+    .act-tag.cyan {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan-primary);
+    }
+
+    .act-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .act-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .act-right {
+      text-align: right;
+    }
+
+    .act-silver {
+      font-size: 13px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: #6ee7b7;
+    }
+
+    .act-status {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* Fixed Bottom Navigation */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: rgba(9, 10, 15, 0.94);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 12px;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 14px;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-primary);
+    }
+
+    .nav-btn .icon {
+      font-size: 19px;
+    }
+
+    .nav-btn.active::after {
+      content: "";
+      width: 14px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--gold-primary);
+      box-shadow: 0 0 8px var(--gold-primary);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand-meta">
+      <div class="brand-crest">⚔️</div>
+      <div>
+        <div class="brand-title">BLACK CROSS</div>
+        <div class="brand-sub">Martlock Portal • Tier 8</div>
+      </div>
+    </div>
+    <div class="pill-status">
+      <span class="pill-dot"></span>
+      <span>CTA ACTIVE</span>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- Player Dossier Card -->
+    <section class="player-card">
+      <div class="player-top">
+        <div class="player-avatar-row">
+          <div class="player-avatar">👑</div>
+          <div>
+            <div class="player-name">Artorias_Knight</div>
+            <div class="player-badge-spec">T8.4 Tank / Main Shotcaller</div>
+          </div>
+        </div>
+        <div class="silver-badge">
+          <div class="silver-val">18.4M</div>
+          <div class="silver-lbl">Guild Silver</div>
+        </div>
+      </div>
+
+      <div class="player-stats-row">
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color: var(--gold-primary);">96.5%</div>
+          <div class="mini-stat-lbl">CTA Attend</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color: var(--cyan-primary);">3.42</div>
+          <div class="mini-stat-lbl">PvP K/D</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color: #6ee7b7;">128M</div>
+          <div class="mini-stat-lbl">Kill Fame</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upcoming Event Banner -->
+    <section class="cta-banner">
+      <div>
+        <div class="cta-badge">🔥 СБОР ГИЛЬДИИ</div>
+        <div class="cta-title">Vortex Outpost Prime</div>
+        <div class="cta-sub">Выход из Hideout • 40v40 ZvZ</div>
+        <div class="cta-timer">⏱️ Выход через: 00:11:42</div>
+      </div>
+      <button class="btn-gold-action" onclick="alert('Вы зарегистрированы на рейд!')">+ Я ИДУ</button>
+    </section>
+
+    <!-- Guild Services Grid -->
+    <section>
+      <div class="section-head">
+        <div class="section-title">
+          <span>СЕРВИСЫ ГИЛЬДИИ</span>
+        </div>
+        <span class="section-counter">4 модуля</span>
+      </div>
+
+      <div class="services-grid" style="margin-top: 10px;">
+        <!-- Roulette -->
+        <a href="rullete.html" class="service-card gold-theme">
+          <div class="service-top">
+            <div class="service-icon">🎲</div>
+            <span class="service-badge">HOT</span>
+          </div>
+          <div>
+            <div class="service-name">Рулетка Лута</div>
+            <div class="service-desc">Розыгрыш маунтов, 8.3 артефактов и серебра</div>
+          </div>
+        </a>
+
+        <!-- Randomizer -->
+        <a href="random.html" class="service-card cyan-theme">
+          <div class="service-top">
+            <div class="service-icon">⚡</div>
+            <span class="service-badge">TOOL</span>
+          </div>
+          <div>
+            <div class="service-name">Рандомайзер</div>
+            <div class="service-desc">Генератор фановых сетов и роам-билдов</div>
+          </div>
+        </a>
+
+        <!-- Re-Gear -->
+        <div class="service-card gold-theme" onclick="alert('Форма Re-Gear открыта')" style="cursor: pointer;">
+          <div class="service-top">
+            <div class="service-icon">🛡️</div>
+            <span class="service-badge">ZvZ</span>
+          </div>
+          <div>
+            <div class="service-name">Re-Gear Заявка</div>
+            <div class="service-desc">Компенсация снаряжения после кланвара</div>
+          </div>
+        </div>
+
+        <!-- Loot Split -->
+        <div class="service-card cyan-theme" onclick="alert('Loot Splitter открыт')" style="cursor: pointer;">
+          <div class="service-top">
+            <div class="service-icon">⚖️</div>
+            <span class="service-badge">SPLIT</span>
+          </div>
+          <div>
+            <div class="service-name">Распил Лута</div>
+            <div class="service-desc">Справедливое деление серебра по ролям</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activity & Payouts Feed -->
+    <section>
+      <div class="section-head">
+        <div class="section-title">
+          <span>ПОСЛЕДНИЕ РАСПИЛЫ & ВЫПЛАТЫ</span>
+        </div>
+        <span class="section-counter" style="color: var(--cyan-primary); cursor: pointer;" onclick="alert('Вся история')">Все &rarr;</span>
+      </div>
+
+      <div class="activity-card" style="margin-top: 10px;">
+        <div class="activity-item">
+          <div class="act-left">
+            <div class="act-tag gold">T8.3</div>
+            <div>
+              <div class="act-title">Sunkenbough Castle Fight</div>
+              <div class="act-sub">24 участника • Heavy Mace</div>
+            </div>
+          </div>
+          <div class="act-right">
+            <div class="act-silver">+2,400,000</div>
+            <div class="act-status">15 мин назад</div>
+          </div>
+        </div>
+
+        <div class="activity-item">
+          <div class="act-left">
+            <div class="act-tag cyan">AVA</div>
+            <div>
+              <div class="act-title">Avalonian Raid Floor 6</div>
+              <div class="act-sub">20 участников • Blight Staff</div>
+            </div>
+          </div>
+          <div class="act-right">
+            <div class="act-silver">+3,850,000</div>
+            <div class="act-status">2 часа назад</div>
+          </div>
+        </div>
+
+        <div class="activity-item">
+          <div class="act-left">
+            <div class="act-tag gold">GANK</div>
+            <div>
+              <div class="act-title">Red Tree Roam Party</div>
+              <div class="act-sub">5 участников • Double Bladed</div>
+            </div>
+          </div>
+          <div class="act-right">
+            <div class="act-silver">+680,000</div>
+            <div class="act-status">Вчера</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-bar">
+    <button class="nav-btn active">
+      <span class="icon">🏰</span>
+      <span>Главная</span>
+    </button>
+    <button class="nav-btn" onclick="window.location.href='rullete.html'">
+      <span class="icon">🎰</span>
+      <span>Рулетка</span>
+    </button>
+    <button class="nav-btn" onclick="window.location.href='random.html'">
+      <span class="icon">⚡</span>
+      <span>Сетапы</span>
+    </button>
+    <button class="nav-btn" onclick="alert('Раздел Re-Gear')">
+      <span class="icon">🛡️</span>
+      <span>Re-Gear</span>
+    </button>
+    <button class="nav-btn" onclick="alert('Профиль бойца')">
+      <span class="icon">👤</span>
+      <span>Профиль</span>
+    </button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      try {
+        window.Telegram.WebApp.setHeaderColor('#090a0f');
+        window.Telegram.WebApp.setBackgroundColor('#090a0f');
+      } catch(e) {}
+    }
+  </script>
+</body>
+</html>

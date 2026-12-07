@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Albion Randomizer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #1a1d24;
+            color: #e4e6eb;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        h1 {
+            color: #f0c040;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8b93a7;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            background: #f0c040;
+            color: #1a1d24;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #ffd75e;
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #ff5c4c;
+        }
+
+        .btn-secondary {
+            background: #3a4256;
+            color: #e4e6eb;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5470;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .groups {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 15px;
+        }
+
+        .group {
+            background: #252a34;
+            border-radius: 10px;
+            padding: 15px;
+            border: 2px solid #2f3746;
+            transition: 0.2s;
+        }
+
+        .group.selected {
+            border-color: #f0c040;
+            box-shadow: 0 0 12px rgba(240, 192, 64, 0.2);
+        }
+
+        .group.offhand-disabled {
+            opacity: 0.5;
+            border-color: #e74c3c;
+        }
+
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .group-name {
+            background: transparent;
+            border: none;
+            color: #f0c040;
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1;
+            min-width: 100px;
+            outline: none;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .group-name:focus {
+            background: #1a1d24;
+        }
+
+        .group-tag-select {
+            background: #1a1d24;
+            color: #8b93a7;
+            border: 1px solid #2f3746;
+            border-radius: 4px;
+            font-size: 11px;
+            padding: 3px 5px;
+            cursor: pointer;
+        }
+
+        .group-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .group-actions label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #8b93a7;
+        }
+
+        .items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 10px 0;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .items::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .items::-webkit-scrollbar-thumb {
+            background: #3a4256;
+            border-radius: 3px;
+        }
+
+        .item {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            background: #1a1d24;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #2f3746;
+        }
+
+        .item-img {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 4px;
+            background: #2f3746;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .item-text {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #e4e6eb;
+            font-size: 13px;
+            outline: none;
+            min-width: 0;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .item-text:focus {
+            background: #252a34;
+        }
+
+        .item-hand {
+            background: #252a34;
+            color: #e4e6eb;
+            border: 1px solid #2f3746;
+            border-radius: 4px;
+            font-size: 11px;
+            padding: 3px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .item-hand option {
+            background: #252a34;
+        }
+
+        .item-remove {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .item-remove:hover {
+            background: #ff5c4c;
+        }
+
+        .add-item {
+            width: 100%;
+            padding: 8px;
+            background: #3a4256;
+            color: #e4e6eb;
+            border: 1px dashed #5a6478;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .add-item:hover {
+            background: #4a5470;
+            border-color: #f0c040;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            background: #252a34;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #f0c040;
+        }
+
+        .result-title {
+            color: #f0c040;
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .result-note {
+            color: #8b93a7;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .result-card {
+            background: #1a1d24;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #2f3746;
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-card .group-label {
+            color: #8b93a7;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .result-card img {
+            max-width: 100%;
+            max-height: 120px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .result-card .item-name {
+            color: #f0c040;
+            font-weight: 600;
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        .result-card .hand-badge {
+            display: inline-block;
+            background: #2f3746;
+            color: #8b93a7;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        .result-empty {
+            color: #8b93a7;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>⚔️ Albion Randomizer</h1>
+        <p class="subtitle">Создавайте группы экипировки и получайте случайный билд</p>
+
+        <div class="toolbar">
+            <button class="btn" id="addGroupBtn">+ Добавить группу</button>
+            <button class="btn" id="selectAllBtn">Выбрать все</button>
+            <button class="btn btn-secondary" id="deselectAllBtn">Снять все</button>
+            <button class="btn btn-danger" id="randomBtn">🎲 Рандомизировать</button>
+        </div>
+
+        <div class="groups" id="groups"></div>
+
+        <div class="result-section hidden" id="resultSection">
+            <div class="result-title">🎯 Ваш набор</div>
+            <div class="result-note hidden" id="resultNote"></div>
+            <div class="result-grid" id="resultGrid"></div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" class="hidden">
+
+    <script>
+        /* ========================
+           STATE
+           ======================== */
+        const state = {
+            groups: [],
+            result: [],
+            resultNote: '',
+            activeFileCallback: null
+        };
+
+        /* ========================
+           HELPERS
+           ======================== */
+        function uid(prefix) {
+            return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[s]);
+        }
+
+        /* ========================
+           GROUP / ITEM OPERATIONS
+           ======================== */
+        function addGroup(name, tag = '') {
+            const group = {
+                id: uid('g'),
+                name: name || `Группа ${state.groups.length + 1}`,
+                selected: true,
+                tag: tag,          // '' | 'weapon' | 'off_hand'
+                items: []
+            };
+            state.groups.push(group);
+            render();
+            return group;
+        }
+
+        function removeGroup(groupId) {
+            state.groups = state.groups.filter(g => g.id !== groupId);
+            render();
+        }
+
+        function addItemToGroup(groupId) {
+            const group = state.groups.find(g => g.id === groupId);
+            if (!group) return;
+            group.items.push({
+                id: uid('i'),
+                text: '',
+                image: null,
+                handType: 'none'   // 'none' | 'one_hand' | 'two_hand' — только для weapon
+            });
+            render();
+        }
+
+        function removeItem(groupId, itemId) {
+            const group = state.groups.find(g => g.id === groupId);
+            if (!group) return;
+            group.items = group.items.filter(i => i.id !== itemId);
+            render();
+        }
+
+        function pickImage(callback) {
+            const input = document.getElementById('fileInput');
+            input.value = '';
+            state.activeFileCallback = callback;
+            input.click();
+        }
+
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file || !state.activeFileCallback) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                state.activeFileCallback(ev.target.result);
+                state.activeFileCallback = null;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        /* ========================
+           RANDOMIZE + LOGIC 1H/2H
+           ======================== */
+        function randomize() {
+            const selectedGroups = state.groups.filter(g => g.selected && g.items.length > 0);
+            if (selectedGroups.length === 0) {
+                alert('Выберите хотя бы одну группу с элементами!');
+                return;
+            }
+
+            // Шаг 1: выбираем по одному элементу из каждой группы
+            let picks = selectedGroups.map(group => {
+                const item = group.items[Math.floor(Math.random() * group.items.length)];
+                return { group, item };
+            });
+
+            // Шаг 2: проверяем, есть ли выпавшее двуручное оружие
+            const twoHandPick = picks.find(p =>
+                p.group.tag === 'weapon' && p.item.handType === 'two_hand'
+            );
+
+            // Шаг 3: если двуручное — убираем все группы с тегом off_hand
+            let note = '';
+            if (twoHandPick) {
+                const removed = picks.filter(p => p.group.tag === 'off_hand');
+                if (removed.length > 0) {
+                    note = `Выпало двуручное оружие — левая рука (${removed.map(r => r.group.name).join(', ')}) убрана.`;
+                }
+                picks = picks.filter(p => p.group.tag !== 'off_hand');
+            }
+
+            // Шаг 4: сохраняем результат
+            state.result = picks.map(p => ({
+                groupName: p.group.name,
+                item: p.item,
+                handType: p.item.handType
+            }));
+            state.resultNote = note;
+
+            renderResult();
+        }
+
+        /* ========================
+           RESULT RENDER
+           ======================== */
+        function renderResult() {
+            const section = document.getElementById('resultSection');
+            const grid = document.getElementById('resultGrid');
+            const note = document.getElementById('resultNote');
+
+            section.classList.remove('hidden');
+            grid.innerHTML = '';
+
+            if (state.resultNote) {
+                note.textContent = 'ℹ️ ' + state.resultNote;
+                note.classList.remove('hidden');
+            } else {
+                note.classList.add('hidden');
+            }
+
+            if (state.result.length === 0) {
+                grid.innerHTML = '<div class="result-empty">Нет результата</div>';
+                return;
+            }
+
+            state.result.forEach(r => {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                let html = `<div class="group-label">${escapeHtml(r.groupName)}</div>`;
+                if (r.item.image) {
+                    html += `<img src="${r.item.image}" alt="">`;
+                }
+                if (r.item.text) {
+                    html += `<div class="item-name">${escapeHtml(r.item.text)}</div>`;
+                } else if (!r.item.image) {
+                    html += `<div class="item-name" style="color:#8b93a7">(пусто)</div>`;
+                }
+                if (r.handType === 'one_hand') html += `<div class="hand-badge">1H</div>`;
+                if (r.handType === 'two_hand') html += `<div class="hand-badge">2H</div>`;
+                card.innerHTML = html;
+                grid.appendChild(card);
+            });
+        }
+
+        /* ========================
+           MAIN RENDER
+           ======================== */
+        function render() {
+            const container = document.getElementById('groups');
+            container.innerHTML = '';
+
+            if (state.groups.length === 0) {
+                container.innerHTML = '<div class="result-empty" style="grid-column: 1/-1">Нет групп. Нажмите "+ Добавить группу".</div>';
+                return;
+            }
+
+            // Проверяем, есть ли сейчас активный 2H в результатах (для визуального затемнения off_hand)
+            const twoHandInResult = state.result.some(r => r.handType === 'two_hand');
+
+            state.groups.forEach(group => {
+                const div = document.createElement('div');
+                div.className = 'group' + (group.selected ? ' selected' : '');
+
+                // Затемняем off_hand группы, если в результате есть 2H
+                if (group.tag === 'off_hand' && twoHandInResult) {
+                    div.classList.add('offhand-disabled');
+                }
+
+                // ===== Header =====
+                const header = document.createElement('div');
+                header.className = 'group-header';
+
+                const nameInput = document.createElement('input');
+                nameInput.className = 'group-name';
+                nameInput.value = group.name;
+                nameInput.title = 'Название группы';
+                nameInput.addEventListener('input', e => { group.name = e.target.value; });
+
+                // Селект тега группы
+                const tagSel = document.createElement('select');
+                tagSel.className = 'group-tag-select';
+                tagSel.title = 'Тег группы (используется для логики 1H/2H)';
+                tagSel.innerHTML = `
+      <option value="">— обычная —</option>
+      <option value="weapon">⚔ оружие</option>
+      <option value="off_hand">🛡 левая рука</option>
+    `;
+                tagSel.value = group.tag || '';
+                tagSel.addEventListener('change', e => {
+                    group.tag = e.target.value;
+                    render(); // перерисовываем, чтобы появились/исчезли селекты 1H/2H у предметов
+                });
+
+                const actions = document.createElement('div');
+                actions.className = 'group-actions';
+
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = group.selected;
+                checkbox.addEventListener('change', e => {
+                    group.selected = e.target.checked;
+                    div.classList.toggle('selected', group.selected);
+                });
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode('вкл'));
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn btn-danger btn-small';
+                delBtn.textContent = '✕';
+                delBtn.title = 'Удалить группу';
+                delBtn.addEventListener('click', () => {
+                    if (confirm(`Удалить группу "${group.name}"?`)) removeGroup(group.id);
+                });
+
+                actions.appendChild(label);
+                actions.appendChild(delBtn);
+
+                header.appendChild(nameInput);
+                header.appendChild(tagSel);
+                header.appendChild(actions);
+                div.appendChild(header);
+
+                // ===== Items =====
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'items';
+
+                group.items.forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'item';
+
+                    const img = document.createElement('img');
+                    img.className = 'item-img';
+                    if (item.image) img.src = item.image;
+                    img.title = 'Клик — загрузить/сменить картинку';
+                    img.addEventListener('click', () => {
+                        pickImage(dataUrl => { item.image = dataUrl; render(); });
+                    });
+
+                    const text = document.createElement('input');
+                    text.className = 'item-text';
+                    text.placeholder = 'Название предмета...';
+                    text.value = item.text;
+                    text.addEventListener('input', e => { item.text = e.target.value; });
+
+                    itemDiv.appendChild(img);
+                    itemDiv.appendChild(text);
+
+                    // Селект 1H/2H — только если группа имеет тег weapon
+                    if (group.tag === 'weapon') {
+                        const handSel = document.createElement('select');
+                        handSel.className = 'item-hand';
+                        handSel.title = 'Тип оружия';
+                        handSel.innerHTML = `
+          <option value="none">—</option>
+          <option value="one_hand">1H</option>
+          <option value="two_hand">2H</option>
+        `;
+                        handSel.value = item.handType || 'none';
+                        handSel.addEventListener('change', e => { item.handType = e.target.value; });
+                        itemDiv.appendChild(handSel);
+                    }
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'item-remove';
+                    removeBtn.textContent = '×';
+                    removeBtn.title = 'Удалить';
+                    removeBtn.addEventListener('click', () => removeItem(group.id, item.id));
+                    itemDiv.appendChild(removeBtn);
+
+                    itemsDiv.appendChild(itemDiv);
+                });
+
+                div.appendChild(itemsDiv);
+
+                // Add item button
+                const addBtn = document.createElement('button');
+                addBtn.className = 'add-item';
+                addBtn.textContent = '+ Добавить элемент';
+                addBtn.addEventListener('click', () => addItemToGroup(group.id));
+                div.appendChild(addBtn);
+
+                container.appendChild(div);
+            });
+        }
+
+        /* ========================
+           TOOLBAR
+           ======================== */
+        document.getElementById('addGroupBtn').addEventListener('click', () => addGroup());
+        document.getElementById('selectAllBtn').addEventListener('click', () => {
+            state.groups.forEach(g => g.selected = true);
+            render();
+        });
+        document.getElementById('deselectAllBtn').addEventListener('click', () => {
+            state.groups.forEach(g => g.selected = false);
+            render();
+        });
+        document.getElementById('randomBtn').addEventListener('click', randomize);
+
+        /* ========================
+           INIT
+           ======================== */
+        addGroup('Голова');
+        addGroup('Тело');
+        addGroup('Ноги');
+        addGroup('Оружие', 'weapon');
+        addGroup('Левая рука', 'off_hand');
+        render();
+    </script>
+</body>
+
+</html>
